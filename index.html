@@ -1,1 +1,286 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculadora Pro</title><meta name="description" content="Calculadora básica moderna con historial de operaciones"><meta name="author" content="Antigravity AI"><style>@import url(https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap);*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}body{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;background:linear-gradient(135deg,#0f111a 0,#171926 100%);padding:20px}.app-container{display:flex;flex-direction:column;gap:24px;align-items:center;width:100%;max-width:380px}.calculator{background:#1c1f2e;border-radius:30px;padding:25px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.05)}.display{width:100%;height:90px;background:#151824;color:#e2e8f0;font-size:3rem;font-weight:300;text-align:right;display:flex;justify-content:flex-end;align-items:flex-end;margin-bottom:25px;padding:15px 20px;border-radius:20px;overflow:hidden;word-break:break-all;transition:color .3s ease;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}.display.error{color:#f87171;font-size:1.2rem!important}.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.btn{border:none;outline:0;background:#25293c;color:#e2e8f0;font-size:1.5rem;border-radius:20px;height:65px;width:100%;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);display:flex;justify-content:center;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.2)}.btn:hover{background:#2e334a;transform:translateY(-2px);box-shadow:0 6px 15px rgba(0,0,0,.3)}.btn:active{transform:scale(.92);box-shadow:0 2px 5px rgba(0,0,0,.4)}.btn.operator{color:#4facfe;background:rgba(79,172,254,.1);font-weight:500;font-size:1.8rem}.btn.operator:hover{background:rgba(79,172,254,.2)}.btn.clear{color:#f87171;background:rgba(248,113,113,.1)}.btn.clear:hover{background:rgba(248,113,113,.2)}.btn.equality{background:linear-gradient(135deg,#667eea 0,#764ba2 100%);color:#fff;grid-row:span 3;height:100%;border-radius:20px;font-weight:600;font-size:2rem;box-shadow:0 8px 20px rgba(118,75,162,.4)}.btn.equality:hover{box-shadow:0 10px 25px rgba(118,75,162,.6);filter:brightness(1.1)}.btn.zero{grid-column:span 2;border-radius:20px;justify-content:flex-start;padding-left:28px}.history-panel{background:#1c1f2e;border-radius:24px;padding:20px;width:100%;box-shadow:0 15px 40px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.05);color:#e2e8f0;min-height:150px;max-height:250px;display:flex;flex-direction:column}.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.history-header h3{font-weight:500;font-size:1.1rem;color:#94a3b8}.btn-clear-history{background:transparent;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:12px;cursor:pointer;font-size:.85rem;transition:all .2s ease}.btn-clear-history:hover{background:rgba(248,113,113,.1);color:#f87171;border-color:#f87171}.history-list{list-style:none;overflow-y:auto;flex-grow:1;padding-right:8px;margin:0}.history-list li{font-size:.95rem;padding:12px 0;border-bottom:1px solid #2d3748;color:#cbd5e1;word-break:break-all}.history-list:empty{display:none}.history-list li:last-child{border-bottom:none}.history-list li span.result{font-weight:600;color:#4facfe;font-size:1.05rem}.history-list::-webkit-scrollbar{width:6px}.history-list::-webkit-scrollbar-track{background:#151824;border-radius:10px}.history-list::-webkit-scrollbar-thumb{background:#334155;border-radius:10px}.history-list::-webkit-scrollbar-thumb:hover{background:#475569}@media (max-width:400px){.btn{height:60px;font-size:1.3rem}.calculator,.history-panel{padding:20px}}</style></head><body><div class="app-container"><div class="calculator"><div class="display" id="display">0</div><div class="buttons"><button class="btn operator clear" onclick="clearDisplay()">C</button> <button class="btn operator" onclick="appendOperator('/')">&divide;</button> <button class="btn operator" onclick="appendOperator('*')">&times;</button> <button class="btn operator" onclick="appendOperator('-')">&minus;</button> <button class="btn number" onclick="appendNumber('7')">7</button> <button class="btn number" onclick="appendNumber('8')">8</button> <button class="btn number" onclick="appendNumber('9')">9</button> <button class="btn operator" onclick="appendOperator('+')">+</button> <button class="btn number" onclick="appendNumber('4')">4</button> <button class="btn number" onclick="appendNumber('5')">5</button> <button class="btn number" onclick="appendNumber('6')">6</button> <button class="btn equality" onclick="calculate()">=</button> <button class="btn number" onclick="appendNumber('1')">1</button> <button class="btn number" onclick="appendNumber('2')">2</button> <button class="btn number" onclick="appendNumber('3')">3</button> <button class="btn number zero" onclick="appendNumber('0')">0</button> <button class="btn number" onclick="appendNumber('.')">.</button></div></div><div class="history-panel"><div class="history-header"><h3>Historial</h3><button class="btn-clear-history" onclick="clearHistory()">Limpiar</button></div><ul class="history-list" id="historyList"></ul></div></div><script>let displayValue="0",hasError=!1,localHistory=[];function updateDisplay(){const e=document.getElementById("display");hasError?e.classList.add("error"):(e.classList.remove("error"),displayValue.length>12?e.style.fontSize="1.8rem":displayValue.length>8?e.style.fontSize="2.2rem":e.style.fontSize="3rem"),e.textContent=displayValue}function appendNumber(e){hasError||("0"===displayValue?displayValue=e:displayValue+=e,updateDisplay())}function appendOperator(e){if(!hasError){const t=displayValue.slice(-1);["+","-","*","/"].includes(t)?displayValue=displayValue.slice(0,-1)+e:displayValue+=e,updateDisplay()}}function clearDisplay(){displayValue="0",hasError=!1,updateDisplay()}function calculate(){if(!hasError)try{if(["+","-","*","/"].includes(displayValue.slice(-1)))return;if(/\/\s*0(?!\d|\.)/.test(displayValue))return displayValue="Error: No se puede dividir entre 0",hasError=!0,void updateDisplay();let e=displayValue,t=new Function("return "+displayValue)(),a="";if(isFinite(t))a=String(Math.round(1e8*t)/1e8),displayValue=a,addHistory(e,a);else{if(displayValue="Error: No se puede dividir entre 0",hasError=!0,void updateDisplay())}}catch(e){displayValue="Error",hasError=!0}updateDisplay()}function addHistory(e,t){localHistory.unshift({expression:e,result:t}),localHistory.length>10&&localHistory.pop(),renderHistory()}function clearHistory(){localHistory=[],renderHistory()}function renderHistory(){const e=document.getElementById("historyList");if(e.innerHTML="",0===localHistory.length)return void(e.innerHTML='<li style="text-align: center; opacity: 0.5;">No hay operaciones recientes</li>');localHistory.forEach(t=>{const a=document.createElement("li");a.innerHTML=`${t.expression} = <span class="result">${t.result}</span>`,e.appendChild(a)})}renderHistory()</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Calculadora Pro</title>
+    <meta name="description" content="Calculadora básica moderna con historial de operaciones">
+    <meta name="author" content="Antigravity AI">
+    <style>
+        @import url(https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap);
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, sans-serif
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f111a 0, #171926 100%);
+            padding: 20px
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+            width: 100%;
+            max-width: 380px
+        }
+
+        .calculator {
+            background: #1c1f2e;
+            border-radius: 30px;
+            padding: 25px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .4), inset 0 1px 1px rgba(255, 255, 255, .05)
+        }
+
+        .display {
+            width: 100%;
+            height: 90px;
+            background: #151824;
+            color: #e2e8f0;
+            font-size: 3rem;
+            font-weight: 300;
+            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            word-break: break-all;
+            transition: color .3s ease;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, .5)
+        }
+
+        .display.error {
+            color: #f87171;
+            font-size: 1.2rem !important
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px
+        }
+
+        .btn {
+            border: none;
+            outline: 0;
+            background: #25293c;
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            border-radius: 20px;
+            height: 65px;
+            width: 100%;
+            cursor: pointer;
+            transition: all .15s cubic-bezier(.4, 0, .2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .2)
+        }
+
+        .btn:hover {
+            background: #2e334a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, .3)
+        }
+
+        .btn:active {
+            transform: scale(.92);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, .4)
+        }
+
+        .btn.operator {
+            color: #4facfe;
+            background: rgba(79, 172, 254, .1);
+            font-weight: 500;
+            font-size: 1.8rem
+        }
+
+        .btn.operator:hover {
+            background: rgba(79, 172, 254, .2)
+        }
+
+        .btn.clear {
+            color: #f87171;
+            background: rgba(248, 113, 113, .1)
+        }
+
+        .btn.clear:hover {
+            background: rgba(248, 113, 113, .2)
+        }
+
+        .btn.equality {
+            background: linear-gradient(135deg, #667eea 0, #764ba2 100%);
+            color: #fff;
+            grid-row: span 3;
+            height: 100%;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 2rem;
+            box-shadow: 0 8px 20px rgba(118, 75, 162, .4)
+        }
+
+        .btn.equality:hover {
+            box-shadow: 0 10px 25px rgba(118, 75, 162, .6);
+            filter: brightness(1.1)
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+            border-radius: 20px;
+            justify-content: flex-start;
+            padding-left: 28px
+        }
+
+        .history-panel {
+            background: #1c1f2e;
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .3), inset 0 1px 1px rgba(255, 255, 255, .05);
+            color: #e2e8f0;
+            min-height: 150px;
+            max-height: 250px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        .history-header h3 {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #94a3b8
+        }
+
+        .btn-clear-history {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: .85rem;
+            transition: all .2s ease
+        }
+
+        .btn-clear-history:hover {
+            background: rgba(248, 113, 113, .1);
+            color: #f87171;
+            border-color: #f87171
+        }
+
+        .history-list {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 8px;
+            margin: 0
+        }
+
+        .history-list li {
+            font-size: .95rem;
+            padding: 12px 0;
+            border-bottom: 1px solid #2d3748;
+            color: #cbd5e1;
+            word-break: break-all
+        }
+
+        .history-list:empty {
+            display: none
+        }
+
+        .history-list li:last-child {
+            border-bottom: none
+        }
+
+        .history-list li span.result {
+            font-weight: 600;
+            color: #4facfe;
+            font-size: 1.05rem
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: #151824;
+            border-radius: 10px
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px
+        }
+
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: #475569
+        }
+
+        @media (max-width:400px) {
+            .btn {
+                height: 60px;
+                font-size: 1.3rem
+            }
+
+            .calculator,
+            .history-panel {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="calculator">
+            <div class="display" id="display">0</div>
+            <div class="buttons"><button class="btn operator clear" onclick="clearDisplay()">C</button> <button
+                    class="btn operator" onclick="appendOperator('/')">&divide;</button> <button class="btn operator"
+                    onclick="appendOperator('*')">&times;</button> <button class="btn operator"
+                    onclick="appendOperator('-')">&minus;</button> <button class="btn number"
+                    onclick="appendNumber('7')">7</button> <button class="btn number"
+                    onclick="appendNumber('8')">8</button> <button class="btn number"
+                    onclick="appendNumber('9')">9</button> <button class="btn operator"
+                    onclick="appendOperator('+')">+</button> <button class="btn number"
+                    onclick="appendNumber('4')">4</button> <button class="btn number"
+                    onclick="appendNumber('5')">5</button> <button class="btn number"
+                    onclick="appendNumber('6')">6</button> <button class="btn equality" onclick="calculate()">=</button>
+                <button class="btn number" onclick="appendNumber('1')">1</button> <button class="btn number"
+                    onclick="appendNumber('2')">2</button> <button class="btn number"
+                    onclick="appendNumber('3')">3</button> <button class="btn number zero"
+                    onclick="appendNumber('0')">0</button> <button class="btn number"
+                    onclick="appendNumber('.')">.</button>
+            </div>
+        </div>
+        <div class="history-panel">
+            <div class="history-header">
+                <h3>Historial</h3><button class="btn-clear-history" onclick="clearHistory()">Limpiar</button>
+            </div>
+            <ul class="history-list" id="historyList"></ul>
+        </div>
+    </div>
+    <script>let displayValue = "0", hasError = !1, localHistory = []; function updateDisplay() { const e = document.getElementById("display"); hasError ? e.classList.add("error") : (e.classList.remove("error"), displayValue.length > 12 ? e.style.fontSize = "1.8rem" : displayValue.length > 8 ? e.style.fontSize = "2.2rem" : e.style.fontSize = "3rem"), e.textContent = displayValue } function appendNumber(e) { hasError || ("0" === displayValue ? displayValue = e : displayValue += e, updateDisplay()) } function appendOperator(e) { if (!hasError) { const t = displayValue.slice(-1);["+", "-", "*", "/"].includes(t) ? displayValue = displayValue.slice(0, -1) + e : displayValue += e, updateDisplay() } } function clearDisplay() { displayValue = "0", hasError = !1, updateDisplay() } function calculate() { if (!hasError) try { if (["+", "-", "*", "/"].includes(displayValue.slice(-1))) return; if (/\/\s*0(?!\d|\.)/.test(displayValue)) return displayValue = "Error: No se puede dividir entre 0", hasError = !0, void updateDisplay(); let e = displayValue, t = new Function("return " + displayValue)(), a = ""; if (isFinite(t)) a = String(Math.round(1e8 * t) / 1e8), displayValue = a, addHistory(e, a); else { if (displayValue = "Error: No se puede dividir entre 0", hasError = !0, void updateDisplay())} } catch (e) { displayValue = "Error", hasError = !0 } updateDisplay() } function addHistory(e, t) { localHistory.unshift({ expression: e, result: t }), localHistory.length > 10 && localHistory.pop(), renderHistory() } function clearHistory() { localHistory = [], renderHistory() } function renderHistory() { const e = document.getElementById("historyList"); if (e.innerHTML = "", 0 === localHistory.length) return void (e.innerHTML = '<li style="text-align: center; opacity: 0.5;">No hay operaciones recientes</li>'); localHistory.forEach(t => { const a = document.createElement("li"); a.innerHTML = `${t.expression} = <span class="result">${t.result}</span>`, e.appendChild(a) }) } renderHistory()</script>
+</body>
+
+</html>
